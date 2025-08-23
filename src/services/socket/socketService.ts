@@ -29,12 +29,12 @@ export class SocketService {
     });
 
     this.socket.on("connect", () => {
-      console.log("Socket connected:", this.socket?.id);
+      //console.log("Socket connected:", this.socket?.id);
       this.startActivityTracking();
     });
 
     this.socket.on("disconnect", () => {
-      console.log("Socket disconnected");
+      //console.log("Socket disconnected");
       this.stopActivityTracking();
     });
 
@@ -137,7 +137,7 @@ export class SocketService {
     this.socket.emit("joinRoom", conversationId);
     this.socket.on("roomJoined", (data: { conversationId: string }) => {
       const event: ChatEvent = { type: "roomJoined", data };
-      console.log("Joined room:", data.conversationId);
+      //console.log("Joined room:", data.conversationId);
       callback?.(event);
     });
   }
@@ -186,7 +186,7 @@ export class SocketService {
     
     if (this.socket && userId) {
       this.socket.emit("userActivity", { userId });
-      console.log("Manual activity emitted for user:", userId);
+      //console.log("Manual activity emitted for user:", userId);
     }
   }
 

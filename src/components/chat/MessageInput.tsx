@@ -36,7 +36,7 @@ const MessageInput: React.FC<MessageInputProps> = ({
   // Gửi typing status khi isTyping thay đổi
   useEffect(() => {
     if (conversationId && socketService.isConnected()) {
-      console.log(`[MessageInput] Emitting typing status: ${isTyping} for conversation: ${conversationId}`);
+      //console.log(`[MessageInput] Emitting typing status: ${isTyping} for conversation: ${conversationId}`);
       socketService.emitTyping(conversationId, isTyping);
     }
   }, [isTyping, conversationId]);
@@ -45,7 +45,7 @@ const MessageInput: React.FC<MessageInputProps> = ({
   useEffect(() => {
     return () => {
       if (conversationId && isTyping && socketService.isConnected()) {
-        console.log(`[MessageInput] Cleanup: Stopping typing for conversation: ${conversationId}`);
+        //console.log(`[MessageInput] Cleanup: Stopping typing for conversation: ${conversationId}`);
         socketService.emitTyping(conversationId, false);
       }
       if (typingTimeoutRef.current) {
@@ -107,14 +107,14 @@ const MessageInput: React.FC<MessageInputProps> = ({
     const shouldBeTyping = value.trim().length > 0;
     
     if (shouldBeTyping !== isTyping) {
-      console.log(`[MessageInput] Typing status change: ${isTyping} -> ${shouldBeTyping}`);
+      //console.log(`[MessageInput] Typing status change: ${isTyping} -> ${shouldBeTyping}`);
       setIsTyping(shouldBeTyping);
     }
     
     // Set timeout to stop typing after 3 seconds of inactivity
     if (shouldBeTyping) {
       typingTimeoutRef.current = setTimeout(() => {
-        console.log("[MessageInput] Typing timeout - stopping typing");
+        //console.log("[MessageInput] Typing timeout - stopping typing");
         setIsTyping(false);
       }, 3000);
     }

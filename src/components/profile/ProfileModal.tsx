@@ -29,7 +29,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ user, onClose, onUpdate }) 
   const handleFileChange = useCallback((e: React.ChangeEvent<HTMLInputElement>, type: "avatar" | "background") => {
     const file = e.target.files?.[0];
     if (file) {
-      console.log(`File selected for ${type}:`, file.name);
+      //console.log(`File selected for ${type}:`, file.name);
       if (type === "avatar") {
         setAvatarFile(file);
       } else {
@@ -44,7 +44,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ user, onClose, onUpdate }) 
     setError(null);
 
     try {
-      console.log("Submitting profile update:", { formData, avatarFile, backgroundFile });
+      //console.log("Submitting profile update:", { formData, avatarFile, backgroundFile });
       let updatedUser = { ...user };
 
       // Update user info
@@ -53,23 +53,23 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ user, onClose, onUpdate }) 
           username: formData.username,
           fullname: formData.fullname,
         };
-        console.log("Updating user info:", updateData);
+        //console.log("Updating user info:", updateData);
         updatedUser = await UserApi.updateUser(updateData);
       }
 
       // Upload avatar
       if (avatarFile) {
-        console.log("Uploading avatar...");
+        //console.log("Uploading avatar...");
         updatedUser = await UserApi.uploadAvatar(avatarFile);
       }
 
       // Upload background
       if (backgroundFile) {
-        console.log("Uploading background...");
+        //console.log("Uploading background...");
         updatedUser = await UserApi.uploadBackground(backgroundFile);
       }
 
-      console.log("Profile update successful:", updatedUser);
+      //console.log("Profile update successful:", updatedUser);
       onUpdate(updatedUser);
       onClose();
     } catch (err) {
@@ -94,7 +94,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ user, onClose, onUpdate }) 
         {/* Background Section with Edit */}
         <div className="relative h-24 md:h-32 w-full rounded-t-lg overflow-hidden group">
           <img
-            src={user.background || "/default-background.jpg"}
+            src={user.background || "/avatars/default-background.jpg"}
             alt="Background"
             className="w-full h-full object-cover"
             onError={() => console.error("Failed to load background image")}
@@ -197,7 +197,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ user, onClose, onUpdate }) 
               <button
                 type="button"
                 onClick={() => {
-                  console.log("Cancel button clicked");
+                  //console.log("Cancel button clicked");
                   onClose();
                 }}
                 className="w-full md:w-auto px-4 py-2 text-gray-600 hover:text-[#C85A3F] hover:bg-gray-50 rounded-lg transition-all duration-200 text-sm font-medium"

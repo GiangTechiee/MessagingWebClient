@@ -17,7 +17,7 @@ const ContactList: React.FC<ContactListProps> = ({ onItemSelect, activeItemId })
       try {
         setLoading(true);
         const response = await contactApi.getAllContacts();
-        console.log("Contacts response:", response);
+        //console.log("Contacts response:", response);
         setContacts(response.data.contacts);
       } catch (err) {
         setError('Không thể tải danh sách liên hệ. Vui lòng thử lại.');

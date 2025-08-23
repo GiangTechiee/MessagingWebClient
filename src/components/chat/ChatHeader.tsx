@@ -32,24 +32,24 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
 
   const handleOpenInfoModal = (e: React.MouseEvent) => {
     e.preventDefault();
-    console.log("=== ChatHeader Click Debug ===");
-    console.log("userId:", userId);
-    console.log("conversationId:", conversationId);
-    console.log("isGroup:", isGroup);
+    //console.log("=== ChatHeader Click Debug ===");
+    //console.log("userId:", userId);
+    //console.log("conversationId:", conversationId);
+    //console.log("isGroup:", isGroup);
     
     if (isGroup && conversationId) {
-      console.log("✅ Opening group modal");
+      //console.log("✅ Opening group modal");
       setIsGroupModalOpen(true);
     } else if (!isGroup && userId) {
-      console.log("✅ Opening user modal");
+      //console.log("✅ Opening user modal");
       setIsUserModalOpen(true);
     } else {
-      console.log("❌ Cannot open modal");
-      console.log("Reason:", 
-        isGroup 
-          ? (conversationId ? "Unknown error" : "No conversationId") 
-          : (userId ? "Unknown error" : "No userId")
-      );
+      //console.log("❌ Cannot open modal");
+      // console.log("Reason:", 
+      //   isGroup 
+      //     ? (conversationId ? "Unknown error" : "No conversationId") 
+      //     : (userId ? "Unknown error" : "No userId")
+      // );
     }
   };
 

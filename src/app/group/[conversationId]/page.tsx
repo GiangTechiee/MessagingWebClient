@@ -65,7 +65,7 @@ export default function GroupDetailPage() {
         setLoading(true);
         setError(null);
 
-        console.log("🔄 Fetching group:", conversationId);
+        //console.log("🔄 Fetching group:", conversationId);
         const conversation = await conversationApi.getConversationById(conversationId);
         
         // Verify it's a group conversation
@@ -87,9 +87,9 @@ export default function GroupDetailPage() {
         };
         
         setConversationData(data);
-        console.log("✅ Group loaded:", data);
-      } catch (error) {
-        console.error("❌ Error fetching group:", error);
+        //console.log("✅ Group loaded:", data);
+      } catch {
+        //console.error("❌ Error fetching group:", error);
         setError("Không thể tải nhóm");
       } finally {
         setLoading(false);

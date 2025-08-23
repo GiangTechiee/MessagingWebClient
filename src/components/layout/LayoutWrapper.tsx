@@ -35,6 +35,17 @@ const LayoutWrapper: React.FC<LayoutWrapperProps> = ({ children }) => {
     updateActiveSection();
   }, [updateActiveSection]);
 
+  useEffect(() => {
+  const token = sessionStorage.getItem('access_token');
+  const isAuthPage = pathname.startsWith('/auth');
+  
+  if (!token && !isAuthPage) {
+    router.push('/auth/login');
+  } else if (token && isAuthPage) {
+    router.push('/chat');
+  }
+}, [pathname]);
+
   const excludedPaths = ['/auth'];
   const excludedSecondaryPaths = ['/profile'];
 

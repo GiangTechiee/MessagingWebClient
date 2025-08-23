@@ -69,7 +69,7 @@ const CreateGroupForm: React.FC<CreateGroupFormProps> = ({
         participantIds: selectedUsers.map((user) => user.userId),
       };
 
-      console.log('Payload gửi đi:', payload);
+      //console.log('Payload gửi đi:', payload);
 
       const conversation = await conversationApi.createConversation(
         payload,

@@ -32,7 +32,7 @@ export const useSocket = ({
       socketService.connect();
       socketService.joinRoom(conversationId, (event) => {
         if (event.type === "roomJoined") {
-          console.log("Đã tham gia phòng:", event.data.conversationId);
+          //console.log("Đã tham gia phòng:", event.data.conversationId);
         }
       });
 
@@ -56,11 +56,11 @@ export const useSocket = ({
           onTyping(event.data.userId, event.data.isTyping);
         }
         if (event.type === "userStatus") {
-          console.log(
-            `Người dùng ${event.data.userId} đang ${
-              event.data.isOnline ? "trực tuyến" : "ngoại tuyến"
-            }`
-          );
+        //   console.log(
+        //     `Người dùng ${event.data.userId} đang ${
+        //       event.data.isOnline ? "trực tuyến" : "ngoại tuyến"
+        //     }`
+        //   );
         }
       });
     }, 100);

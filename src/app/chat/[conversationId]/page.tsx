@@ -65,7 +65,7 @@ export default function ChatDetailPage() {
         setLoading(true);
         setError(null);
 
-        console.log("🔄 Fetching conversation:", conversationId);
+        //console.log("🔄 Fetching conversation:", conversationId);
         const conversation = await conversationApi.getConversationById(conversationId);
         
         // Verify it's a direct chat
@@ -92,9 +92,9 @@ export default function ChatDetailPage() {
         };
         
         setConversationData(data);
-        console.log("✅ Conversation loaded:", data);
-      } catch (error) {
-        console.error("❌ Error fetching conversation:", error);
+        //console.log("✅ Conversation loaded:", data);
+      } catch {
+        //console.error("❌ Error fetching conversation:", error);
         setError("Không thể tải cuộc trò chuyện");
       } finally {
         setLoading(false);

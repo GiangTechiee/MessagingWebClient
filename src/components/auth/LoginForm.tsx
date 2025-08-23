@@ -9,6 +9,7 @@ import Image from "next/image";
 import { RightColumn } from "./RightColumn";
 import { ErrorResponse } from "@/types/api";
 import { toast } from "react-toastify";
+import { apiClient } from "@/lib/api-client";
 
 export const LoginForm: React.FC = () => {
   const router = useRouter();
@@ -46,55 +47,50 @@ export const LoginForm: React.FC = () => {
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!validateForm()) return;
+  e.preventDefault();
+  if (!validateForm()) return;
 
-    setIsLoading(true);
-    setApiError(null);
+  setIsLoading(true);
+  setApiError(null);
 
-    try {
-      console.log('🚀 Attempting login...');
-      const response = await AuthApi.login(formData);
-      console.log('✅ Login response:', response);
+  try {
+    const response = await AuthApi.login(formData);
 
-      if (response.statusCode === 201) {
-        console.log('✅ Login successful, saving auth data');
-        AuthApi.saveAuthData(response.data);
-        
-        console.log('💾 Saved access token:', !!sessionStorage.getItem('access_token'));
-        console.log('💾 Saved user data:', !!sessionStorage.getItem('user'));
-        
-        toast.success("Đăng nhập thành công!");
-
-        // Check for redirect URL in sessionStorage
-        const redirectUrl = sessionStorage.getItem("redirectAfterLogin");
-        sessionStorage.removeItem("redirectAfterLogin"); // Clear the redirect URL
-
-        // Small delay to ensure data is saved
-        setTimeout(() => {
-          console.log('🔄 Redirecting to:', redirectUrl || "/chat");
-          router.push(redirectUrl || "/chat");
-        }, 100);
-      }
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (error: any) {
-      console.error('❌ Login error:', error);
+    if (response.statusCode === 201) {
+      // Sử dụng apiClient.setAuth thay vì AuthApi.saveAuthData
+      apiClient.setAuth(response.data.accessToken, response.data);
       
-      let errorMessage: string;
-      if (error.response?.data && 'message' in error.response.data) {
-        const errorData = error.response.data as ErrorResponse;
-        errorMessage = Array.isArray(errorData.message)
-          ? errorData.message.join(", ")
-          : errorData.message || "Đăng nhập thất bại. Vui lòng thử lại.";
-      } else {
-        errorMessage = error.message || "Đăng nhập thất bại. Vui lòng thử lại.";
-      }
+      // Vẫn lưu data như cũ để compatibility
+      AuthApi.saveAuthData(response.data);
+      
+      toast.success("Đăng nhập thành công!");
 
-      setApiError(errorMessage);
-    } finally {
-      setIsLoading(false);
+      const redirectUrl = sessionStorage.getItem("redirectAfterLogin");
+      sessionStorage.removeItem("redirectAfterLogin");
+
+      setTimeout(() => {
+        router.push(redirectUrl || "/chat");
+      }, 100);
     }
-  };
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  } catch (error: any) {
+    console.error('❌ Login error:', error);
+    
+    let errorMessage: string;
+    if (error.response?.data && 'message' in error.response.data) {
+      const errorData = error.response.data as ErrorResponse;
+      errorMessage = Array.isArray(errorData.message)
+        ? errorData.message.join(", ")
+        : errorData.message || "Đăng nhập thất bại. Vui lòng thử lại.";
+    } else {
+      errorMessage = error.message || "Đăng nhập thất bại. Vui lòng thử lại.";
+    }
+
+    setApiError(errorMessage);
+  } finally {
+    setIsLoading(false);
+  }
+};
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 flex">

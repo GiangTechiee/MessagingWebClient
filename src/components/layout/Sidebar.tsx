@@ -6,6 +6,7 @@ import { useRouter, usePathname } from "next/navigation";
 import { UserResponseDto } from "@/types/user";
 import { UserApi } from "@/services/api/userApi";
 import ProfileModal from "../profile/ProfileModal";
+import { apiClient } from "@/lib/api-client";
 
 interface SidebarProps {
   className?: string;
@@ -29,14 +30,14 @@ const Sidebar: React.FC<SidebarProps> = ({ className = "" }) => {
 
     const fetchUser = async () => {
       try {
-        console.log("Fetching user data...");
+        //console.log("Fetching user data...");
         if (!sessionStorage.getItem("access_token")) {
           console.warn("No access token found, redirecting to login");
           router.push("/auth/login");
           return;
         }
         const userData = await UserApi.getCurrentUser();
-        console.log("User data fetched:", userData);
+        //console.log("User data fetched:", userData);
         setUser(userData);
         if (userData.avatar) {
           setAvatar(userData.avatar);
@@ -60,13 +61,13 @@ const Sidebar: React.FC<SidebarProps> = ({ className = "" }) => {
       
       // Skip if we're still in the process of opening the menu
       if (Date.now() - menuOpenTimeRef.current < 200) {
-        console.log("Menu just opened, ignoring click");
+        //console.log("Menu just opened, ignoring click");
         return;
       }
 
       // Skip if clicking on menu items
       if (isClickingMenuRef.current) {
-        console.log("Clicking on menu item, ignoring document click");
+        //console.log("Clicking on menu item, ignoring document click");
         return;
       }
 
@@ -74,15 +75,15 @@ const Sidebar: React.FC<SidebarProps> = ({ className = "" }) => {
       const isProfileButton = profileButtonRef.current?.contains(target);
       const isMenuArea = menuRef.current?.contains(target);
       
-      console.log("Document click analysis:", {
-        isProfileButton,
-        isMenuArea,
-        targetClass: target.className,
-        targetTag: target.tagName
-      });
+      // console.log("Document click analysis:", {
+      //   isProfileButton,
+      //   isMenuArea,
+      //   targetClass: target.className,
+      //   targetTag: target.tagName
+      // });
 
       if (!isProfileButton && !isMenuArea) {
-        console.log("Closing menu due to outside click");
+        //console.log("Closing menu due to outside click");
         setIsProfileMenuOpen(false);
       }
     };
@@ -109,13 +110,13 @@ const Sidebar: React.FC<SidebarProps> = ({ className = "" }) => {
       label: "Tài khoản của tôi",
       id: "my-account",
       action: () => {
-        console.log("My Account clicked, user:", user);
+        //console.log("My Account clicked, user:", user);
         if (user) {
-          console.log("Setting isProfileModalOpen to true");
+          //console.log("Setting isProfileModalOpen to true");
           setIsProfileModalOpen(true);
           setIsProfileMenuOpen(false);
         } else {
-          console.warn("Cannot open modal: No user data");
+          //console.warn("Cannot open modal: No user data");
           router.push("/auth/login");
         }
       },
@@ -125,7 +126,7 @@ const Sidebar: React.FC<SidebarProps> = ({ className = "" }) => {
       label: "Đổi mật khẩu",
       id: "change-password",
       action: () => {
-        console.log("Change Password clicked");
+        //console.log("Change Password clicked");
         setIsProfileMenuOpen(false);
         router.push("/auth/reset-password");
       },
@@ -135,10 +136,13 @@ const Sidebar: React.FC<SidebarProps> = ({ className = "" }) => {
       label: "Đăng xuất",
       id: "logout",
       action: () => {
-        console.log("Logging out...");
+        //console.log("Logging out...");
         setIsProfileMenuOpen(false);
+        apiClient.logout();
+
         sessionStorage.removeItem("access_token");
         sessionStorage.removeItem("avatar");
+        sessionStorage.removeItem("user");
         router.push("/auth/login");
       },
     },
@@ -151,9 +155,9 @@ const Sidebar: React.FC<SidebarProps> = ({ className = "" }) => {
   }, [pathname]);
 
   const handleIconClick = useCallback((iconId: string) => {
-    console.log("Icon clicked:", iconId);
+    //console.log("Icon clicked:", iconId);
     if (iconId === "profile") {
-      console.log("Toggling profile menu, current state:", isProfileMenuOpen);
+      //console.log("Toggling profile menu, current state:", isProfileMenuOpen);
       if (!isProfileMenuOpen) {
         menuOpenTimeRef.current = Date.now();
       }
@@ -161,7 +165,7 @@ const Sidebar: React.FC<SidebarProps> = ({ className = "" }) => {
     } else {
       setIsProfileMenuOpen(false);
       const destination = sessionStorage.getItem("access_token") ? `/${iconId}` : "/auth/login";
-      console.log("Navigating to:", destination);
+      //console.log("Navigating to:", destination);
       router.push(destination);
     }
   }, [isProfileMenuOpen, router]);
@@ -171,13 +175,13 @@ const Sidebar: React.FC<SidebarProps> = ({ className = "" }) => {
   const handleMenuItemInteraction = useCallback((option: any) => {
     return {
       onMouseDown: (e: React.MouseEvent) => {
-        console.log("Menu item mouse down:", option.id);
+        //console.log("Menu item mouse down:", option.id);
         e.preventDefault();
         e.stopPropagation();
         isClickingMenuRef.current = true;
       },
       onMouseUp: (e: React.MouseEvent) => {
-        console.log("Menu item mouse up:", option.id);
+        //console.log("Menu item mouse up:", option.id);
         e.preventDefault();
         e.stopPropagation();
         
@@ -328,15 +332,15 @@ const Sidebar: React.FC<SidebarProps> = ({ className = "" }) => {
 
       {isProfileModalOpen && user && (
         <>
-          {console.log("Rendering ProfileModal, isProfileModalOpen:", isProfileModalOpen, "user:", user)}
+          {/* {console.log("Rendering ProfileModal, isProfileModalOpen:", isProfileModalOpen, "user:", user)} */}
           <ProfileModal
             user={user}
             onClose={() => {
-              console.log("Closing ProfileModal");
+              //console.log("Closing ProfileModal");
               setIsProfileModalOpen(false);
             }}
             onUpdate={(updatedUser) => {
-              console.log("User updated:", updatedUser);
+              //console.log("User updated:", updatedUser);
               setUser(updatedUser);
               if (updatedUser.avatar) {
                 setAvatar(updatedUser.avatar);

@@ -28,7 +28,7 @@ const GroupInviteList: React.FC = () => {
       setLoading(true);
       setError(null);
       const response = await joinRequestApi.getMyJoinRequests();
-      console.log("API response:", response.data);
+      //console.log("API response:", response.data);
       const grouped = groupRequestsByConversation(response.data);
       setGroupedRequests(grouped);
     } catch (error) {

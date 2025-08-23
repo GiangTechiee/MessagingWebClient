@@ -6,6 +6,7 @@ import ChatHeader from "./ChatHeader";
 import MessageItem from "./MessageItem";
 import MessageInput from "./MessageInput";
 import TypingIndicator from "./TypingIndicator";
+import DateSeparator from "./DateSeparator";
 import { ConversationResponseDto } from "@/types/conversation";
 import { useCurrentUser } from "@/hooks/chat/useCurrentUser";
 import { useMessages } from "@/hooks/chat/useMessages";
@@ -103,6 +104,31 @@ const ChatContent: React.FC<{
     transformMessage
   });
 
+  // Nhóm tin nhắn theo ngày
+  const groupedMessages = useMemo(() => {
+    const groups: { [key: string]: typeof messages } = {};
+    
+    messages.forEach((message) => {
+      const dateKey = message.timestamp.toDateString();
+      if (!groups[dateKey]) {
+        groups[dateKey] = [];
+      }
+      groups[dateKey].push(message);
+    });
+
+    // Sắp xếp các ngày theo thứ tự tăng dần
+    const sortedDates = Object.keys(groups).sort((a, b) => 
+      new Date(a).getTime() - new Date(b).getTime()
+    );
+
+    return sortedDates.map(dateKey => ({
+      date: new Date(dateKey),
+      messages: groups[dateKey].sort((a, b) => 
+        a.timestamp.getTime() - b.timestamp.getTime()
+      )
+    }));
+  }, [messages]);
+
   // Computed values
   const chatInfo = useMemo(() => {
     let isGroup = false;
@@ -176,8 +202,8 @@ const ChatContent: React.FC<{
   }, []);
 
   const handleGroupUpdate = useCallback((updatedConversation: ConversationResponseDto) => {
-    console.log("=== Group Update Handler ===");
-    console.log("Updated conversation:", updatedConversation);
+    //console.log("=== Group Update Handler ===");
+    //console.log("Updated conversation:", updatedConversation);
 
     try {
       const updatedData: SelectedContentData = {
@@ -243,8 +269,9 @@ const ChatContent: React.FC<{
     [replyMessage, messages]
   );
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const handleShareMessage = useCallback((messageId: string) => {
-    console.log("Chia sẻ tin nhắn:", messageId);
+    //console.log("Chia sẻ tin nhắn:", messageId);
   }, []);
 
   // Early return if no user
@@ -361,18 +388,23 @@ const ChatContent: React.FC<{
             </div>
           </div>
         ) : (
-          /* Messages List */
+          /* Messages List with Date Separators */
           <>
-            {messages.map((message) => (
-              <MessageItem
-                key={`${message.id}-${message.timestamp.getTime()}`}
-                message={message}
-                onEdit={editMessage}
-                onDelete={deleteMessage}
-                onReply={handleReplyMessage}
-                onShare={handleShareMessage}
-                onReplyClick={scrollToMessage}
-              />
+            {groupedMessages.map((group) => (
+              <React.Fragment key={group.date.toDateString()}>
+                <DateSeparator date={group.date} />
+                {group.messages.map((message) => (
+                  <MessageItem
+                    key={`${message.id}-${message.timestamp.getTime()}`}
+                    message={message}
+                    onEdit={editMessage}
+                    onDelete={deleteMessage}
+                    onReply={handleReplyMessage}
+                    onShare={handleShareMessage}
+                    onReplyClick={scrollToMessage}
+                  />
+                ))}
+              </React.Fragment>
             ))}
             
             {/* Typing Indicator - Hiển thị ngay trong danh sách tin nhắn */}
