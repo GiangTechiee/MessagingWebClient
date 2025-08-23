@@ -28,7 +28,7 @@ export class AuthApi {
     return apiClient.post<{ accessToken: string; user: AuthResponse }>("/auth/refresh-token");
   }
 
-  // Đăng xuất
+  // Đăng xuất hiện tại
   static async logout(): Promise<IResponse<{ message: string }>> {
     try {
       const response = await apiClient.post<{ message: string }>("/auth/logout");
