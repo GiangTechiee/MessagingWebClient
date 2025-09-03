@@ -47,50 +47,90 @@ export const LoginForm: React.FC = () => {
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
-  e.preventDefault();
-  if (!validateForm()) return;
+    e.preventDefault();
+    if (!validateForm()) return;
 
-  setIsLoading(true);
-  setApiError(null);
+    setIsLoading(true);
+    setApiError(null);
 
-  try {
-    const response = await AuthApi.login(formData);
+    try {
+      const response = await AuthApi.login(formData);
 
-    if (response.statusCode === 201) {
-      // Sử dụng apiClient.setAuth thay vì AuthApi.saveAuthData
-      apiClient.setAuth(response.data.accessToken, response.data);
-      
-      // Vẫn lưu data như cũ để compatibility
-      AuthApi.saveAuthData(response.data);
-      
-      toast.success("Đăng nhập thành công!");
+      if (response.statusCode === 201) {
+        apiClient.setAuth(response.data.accessToken, response.data);
+        AuthApi.saveAuthData(response.data);
+        toast.success("Đăng nhập thành công!");
 
-      const redirectUrl = sessionStorage.getItem("redirectAfterLogin");
-      sessionStorage.removeItem("redirectAfterLogin");
+        const redirectUrl = sessionStorage.getItem("redirectAfterLogin");
+        sessionStorage.removeItem("redirectAfterLogin");
 
-      setTimeout(() => {
-        router.push(redirectUrl || "/chat");
-      }, 100);
+        setTimeout(() => {
+          router.push(redirectUrl || "/chat");
+        }, 100);
+      }
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } catch (error: any) {
+      console.error('❌ Login error:', error);
+      let errorMessage: string;
+      if (error.response?.data && 'message' in error.response.data) {
+        const errorData = error.response.data as ErrorResponse;
+        errorMessage = Array.isArray(errorData.message)
+          ? errorData.message.join(", ")
+          : errorData.message || "Đăng nhập thất bại. Vui lòng thử lại.";
+      } else {
+        errorMessage = error.message || "Đăng nhập thất bại. Vui lòng thử lại.";
+      }
+
+      setApiError(errorMessage);
+    } finally {
+      setIsLoading(false);
     }
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  } catch (error: any) {
-    console.error('❌ Login error:', error);
-    
-    let errorMessage: string;
-    if (error.response?.data && 'message' in error.response.data) {
-      const errorData = error.response.data as ErrorResponse;
-      errorMessage = Array.isArray(errorData.message)
-        ? errorData.message.join(", ")
-        : errorData.message || "Đăng nhập thất bại. Vui lòng thử lại.";
-    } else {
-      errorMessage = error.message || "Đăng nhập thất bại. Vui lòng thử lại.";
-    }
+  };
 
-    setApiError(errorMessage);
-  } finally {
-    setIsLoading(false);
-  }
-};
+  const handleDemoLogin = async () => {
+    setIsLoading(true);
+    setApiError(null);
+    setFormData({
+      email: "userdemo@gmail.com",
+      password: "UserDemo@1234",
+    });
+
+    try {
+      const response = await AuthApi.login({
+        email: "userdemo@gmail.com",
+        password: "UserDemo@1234",
+      });
+
+      if (response.statusCode === 201) {
+        apiClient.setAuth(response.data.accessToken, response.data);
+        AuthApi.saveAuthData(response.data);
+        toast.success("Đăng nhập demo thành công!");
+
+        const redirectUrl = sessionStorage.getItem("redirectAfterLogin");
+        sessionStorage.removeItem("redirectAfterLogin");
+
+        setTimeout(() => {
+          router.push(redirectUrl || "/chat");
+        }, 100);
+      }
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } catch (error: any) {
+      console.error('❌ Demo login error:', error);
+      let errorMessage: string;
+      if (error.response?.data && 'message' in error.response.data) {
+        const errorData = error.response.data as ErrorResponse;
+        errorMessage = Array.isArray(errorData.message)
+          ? errorData.message.join(", ")
+          : errorData.message || "Đăng nhập demo thất bại. Vui lòng thử lại.";
+      } else {
+        errorMessage = error.message || "Đăng nhập demo thất bại. Vui lòng thử lại.";
+      }
+
+      setApiError(errorMessage);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 flex">
@@ -165,6 +205,22 @@ export const LoginForm: React.FC = () => {
                 </div>
               ) : (
                 "Đăng nhập"
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleDemoLogin}
+              disabled={isLoading}
+              className="w-full bg-gray-600 hover:bg-gray-700 text-white font-semibold py-4 px-6 rounded-xl text-lg transition-all duration-200 transform hover:scale-[1.02] disabled:opacity-70 disabled:cursor-not-allowed disabled:transform-none"
+            >
+              {isLoading ? (
+                <div className="flex items-center justify-center space-x-2">
+                  <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+                  <span>Đang xử lý...</span>
+                </div>
+              ) : (
+                "Đăng nhập Demo"
               )}
             </button>
 
